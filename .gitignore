@@ -1,0 +1,7 @@
+node_modules/
+server/data/
+server/.env
+watchface/build/
+watchface/.lock-waf_*
+*.log
+.DS_Store

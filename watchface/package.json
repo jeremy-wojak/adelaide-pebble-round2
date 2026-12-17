@@ -1,0 +1,40 @@
+{
+  "name": "adelaide-metro-round2",
+  "author": "Adelaide Commuter",
+  "version": "1.0.0",
+  "keywords": ["pebble-app"],
+  "private": true,
+  "dependencies": {},
+  "pebble": {
+    "displayName": "Adelaide Metro",
+    "uuid": "64c26e36-e69c-4fca-af99-ad398ed8c9cf",
+    "projectType": "moddable",
+    "sdkVersion": "3",
+    "enableMultiJS": true,
+    "targetPlatforms": [
+      "gabbro"
+    ],
+    "capabilities": [
+      "location",
+      "configurable"
+    ],
+    "usesPermissions": [
+      "Internet",
+      "LocalNetwork",
+      "Location"
+    ],
+    "watchapp": {
+      "watchface": true
+    },
+    "messageKeys": [
+      "CMD_REFRESH",
+      "TRANSIT_JSON",
+      "WEATHER_JSON",
+      "DISPLAY_PREFS",
+      "STATUS_MSG"
+    ],
+    "resources": {
+      "media": []
+    }
+  }
+}

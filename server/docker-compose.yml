@@ -1,0 +1,17 @@
+services:
+  adelaide-metro-proxy:
+    build: .
+    container_name: adelaide-metro-pebble-proxy
+    restart: unless-stopped
+    ports:
+      - "3080:3080"
+    environment:
+      TZ: Australia/Adelaide
+      PORT: "3080"
+      DATA_DIR: /data
+      API_TOKEN: ${API_TOKEN:-}
+    volumes:
+      - adelaide_gtfs_data:/data
+
+volumes:
+  adelaide_gtfs_data:

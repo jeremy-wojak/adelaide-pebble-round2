@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Adelaide Metro Watchface Settings</title>
+<style>
+  :root {
+    --bg: #0f141b;
+    --card: #18212d;
+    --card-border: #273447;
+    --text: #eef3f8;
+    --muted: #93a4b8;
+    --accent: #ff6b2b;
+    --accent-2: #1ecbe1;
+    --ok: #2bd96b;
+    --warn: #f5b935;
+    --bad: #ff4d6a;
+    --input-bg: #101720;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 12px 12px 88px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  h1 {
+    font-size: 19px;
+    margin: 4px 0 2px;
+    letter-spacing: -0.2px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--accent-2);
+    margin: 0 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 8px 0 4px;
+  }
+  input[type="text"],
+  input[type="url"],
+  input[type="number"],
+  input[type="time"],
+  select {
+    width: 100%;
+    padding: 9px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+    background: var(--input-bg);
+    color: var(--text);
+    font-size: 14px;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+  .row > * {
+    flex: 1;
+    min-width: 0;
+  }
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 0;
+    gap: 10px;
+  }
+  .toggle-row span {
+    font-size: 13px;
+    color: var(--text);
+  }
+  .toggle-row small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+  }
+  input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+    flex-shrink: 0;
+  }
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    background: #253346;
+    color: var(--text);
+  }
+  .btn:active { opacity: 0.8; }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-secondary {
+    background: #203144;
+    border: 1px solid #35506e;
+    color: var(--accent-2);
+  }
+  .btn-danger {
+    background: #3d1d29;
+    color: #ff8ea1;
+  }
+  .btn-sm {
+    padding: 5px 9px;
+    font-size: 12px;
+  }
+  .status-msg {
+    margin-top: 8px;
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--input-bg);
+    display: none;
+  }
+  .status-msg.show { display: block; }
+  .status-msg.ok { color: var(--ok); border: 1px solid #1e5c36; }
+  .status-msg.err { color: var(--bad); border: 1px solid #632436; }
+  .rule-card {
+    background: var(--input-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .rule-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .rule-title {
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .rule-summary {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .rule-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .rule-body {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--card-border);
+    display: none;
+  }
+  .rule-card.expanded .rule-body {
+    display: block;
+  }
+  .days-wrap, .chips-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+  }
+  .pill {
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    border: 1px solid var(--card-border);
+    background: #141d29;
+    color: var(--muted);
+    cursor: pointer;
+    user-select: none;
+  }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 600;
+  }
+  .chip {
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 12px;
+    border: 1px solid #35506e;
+    background: #182738;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .chip.active {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+    color: #09131a;
+    font-weight: 700;
+  }
+  .search-results {
+    margin-top: 6px;
+    max-height: 180px;
+    overflow-y: auto;
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    background: #0b1017;
+    display: none;
+  }
+  .search-results.show { display: block; }
+  .search-item {
+    padding: 8px 10px;
+    border-bottom: 1px solid #1b2533;
+    cursor: pointer;
+  }
+  .search-item:last-child { border-bottom: none; }
+  .search-item strong { display: block; font-size: 13px; }
+  .search-item small { color: var(--muted); font-size: 11px; }
+  .swatches {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .swatch {
+    height: 26px;
+    border-radius: 6px;
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .swatch.active {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  .footer-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 12px;
+    background: rgba(15, 20, 27, 0.96);
+    border-top: 1px solid var(--card-border);
+    display: flex;
+    gap: 8px;
+    z-index: 50;
+  }
+  .footer-bar .btn-primary { flex: 2; padding: 12px; font-size: 15px; }
+  .footer-bar .btn-reset { flex: 1; padding: 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+  <h1>Adelaide Metro Watchface</h1>
+  <div class="subtitle">Pebble Round 2 &bull; Real-time GTFS-RT &amp; Weather</div>
+
+  <div class="card">
+    <div class="card-title">Home Server Connection</div>
+    <label for="serverUrl">Proxy Server URL (HTTPS or LAN HTTP)</label>
+    <input type="url" id="serverUrl" placeholder="https://metro.yourdomain.com">
+    <label for="apiToken">API Token (optional)</label>
+    <input type="text" id="apiToken" placeholder="Leave blank if disabled">
+    <div class="row" style="margin-top:10px">
+      <button type="button" class="btn btn-secondary" id="testConnBtn">Test Connection</button>
+    </div>
+    <div class="status-msg" id="connStatus"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Home &amp; Work Geofencing</div>
+    <div class="toggle-row">
+      <div><span>Enable GPS Location Rules</span><small>Uses phone GPS to detect Home / Work zones</small></div>
+      <input type="checkbox" id="geoEnabled">
+    </div>
+    <div class="toggle-row">
+      <div><span>Fallback to Time Window if No GPS</span><small>Matches schedule rules when GPS is unavailable</small></div>
+      <input type="checkbox" id="geoFallback">
+    </div>
+    <label>Home Zone (Lat / Lon / Radius m)</label>
+    <div class="row">
+      <input type="number" step="0.00001" id="homeLat" placeholder="-34.9183">
+      <input type="number" step="0.00001" id="homeLon" placeholder="138.6176">
+      <input type="number" step="50" id="homeRadius" placeholder="350">
+    </div>
+    <button type="button" class="btn btn-sm btn-secondary" style="margin-top:6px" id="setHomeGpsBtn">Use Current GPS as Home</button>
+
+    <label>Work Zone (Lat / Lon / Radius m)</label>
+    <div class="row">
+      <input type="number" step="0.00001" id="workLat" placeholder="-34.8705">
+      <input type="number" step="0.00001" id="workLon" placeholder="138.5293">
+      <input type="number" step="50" id="workRadius" placeholder="500">
+    </div>
+    <button type="button" class="btn btn-sm btn-secondary" style="margin-top:6px" id="setWorkGpsBtn">Use Current GPS as Work</button>
+    <div class="status-msg" id="gpsStatus"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <span>Transit Rules (Top Match Wins)</span>
+      <button type="button" class="btn btn-sm btn-primary" id="addRuleBtn">+ Add Rule</button>
+    </div>
+    <div id="rulesContainer"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Watchface Display &amp; Outer Time Dots</div>
+    <div class="row">
+      <div>
+        <label for="theme">Theme</label>
+        <select id="theme">
+          <option value="dark">Dark (OLED-style)</option>
+          <option value="light">Light (Paper)</option>
+        </select>
+      </div>
+      <div>
+        <label for="departureMode">Departure Display</label>
+        <select id="departureMode">
+          <option value="both">Both (4m &middot; 8:25+2)</option>
+          <option value="leave">Leave Countdown (4m)</option>
+          <option value="clock">Clock Time (8:25+2)</option>
+        </select>
+      </div>
+    </div>
+    <div class="toggle-row">
+      <span>24-Hour Clock</span>
+      <input type="checkbox" id="use24h">
+    </div>
+    <div class="toggle-row">
+      <span>Show Digital Time</span>
+      <input type="checkbox" id="showDigitalTime">
+    </div>
+    <div class="toggle-row">
+      <div><span>Show "Hurry" Departures</span><small>Highlight services inside your sprint margin</small></div>
+      <input type="checkbox" id="showHurry">
+    </div>
+    <label>Outer Ring Hour Dot Color</label>
+    <div class="swatches" id="hourSwatches"></div>
+    <label>Outer Ring Minute Dot Color</label>
+    <div class="swatches" id="minuteSwatches"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Weather &amp; Battery Polling</div>
+    <div class="row">
+      <div>
+        <label for="weatherLocMode">Weather Location</label>
+        <select id="weatherLocMode">
+          <option value="gps">Follow Phone GPS</option>
+          <option value="home">Use Home Coordinates</option>
+          <option value="cbd">Fixed Adelaide CBD</option>
+        </select>
+      </div>
+      <div>
+        <label for="weatherUnit">Temperature Unit</label>
+        <select id="weatherUnit">
+          <option value="C">Celsius (&deg;C)</option>
+          <option value="F">Fahrenheit (&deg;F)</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="fastMin">Commute Poll (min)</label>
+        <input type="number" min="1" max="30" id="fastMin">
+      </div>
+      <div>
+        <label for="normalMin">Home Poll (min)</label>
+        <input type="number" min="1" max="60" id="normalMin">
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label for="quietStart">Quiet Hours Start</label>
+        <input type="time" id="quietStart">
+      </div>
+      <div>
+        <label for="quietEnd">Quiet Hours End</label>
+        <input type="time" id="quietEnd">
+      </div>
+    </div>
+    <div class="toggle-row">
+      <div><span>Wrist Tap / Flick Refresh</span><small>Tap watch to force immediate real-time fetch</small></div>
+      <input type="checkbox" id="tapToRefresh">
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <button type="button" class="btn btn-reset" id="resetBtn">Defaults</button>
+    <button type="button" class="btn btn-primary" id="saveBtn">Save Settings</button>
+  </div>
+
+<script>
+(function () {
+  var DEFAULT_CONFIG = {
+    serverUrl: "",
+    apiToken: "",
+    geofence: {
+      enabled: true,
+      fallbackToTimeWhenNoGps: true,
+      home: { lat: -34.9183, lon: 138.6176, radiusM: 350 },
+      work: { lat: -34.8705, lon: 138.5293, radiusM: 500 }
+    },
+    rules: [
+      {
+        id: "rule-adel-work",
+        label: "Adel -> Work",
+        days: [1, 2, 3, 4, 5],
+        startTime: "06:00",
+        endTime: "09:30",
+        location: "not_work",
+        stopId: "16490",
+        stopName: "Adelaide Railway Station",
+        routes: ["OUTHA", "PTDOCK", "GRNG", "OSBORN"],
+        walkMin: 15,
+        sprintMin: 2,
+        fastPoll: true
+      },
+      {
+        id: "rule-stclair-city",
+        label: "St Clair -> City",
+        days: [1, 2, 3, 4, 5],
+        startTime: "15:00",
+        endTime: "19:30",
+        location: "work",
+        stopId: "18683",
+        stopName: "St Clair Railway Station (To City)",
+        routes: ["OUTHA", "PTDOCK", "OSBORN"],
+        walkMin: 7,
+        sprintMin: 2,
+        fastPoll: true
+      },
+      {
+        id: "rule-178-out",
+        label: "178 Out",
+        days: [2, 4],
+        startTime: "00:00",
+        endTime: "23:59",
+        location: "home",
+        stopId: "13231",
+        stopName: "Stop 2 North Tce - NW side",
+        routes: ["178", "178M", "178S"],
+        walkMin: 4,
+        sprintMin: 1,
+        fastPoll: false
+      },
+      {
+        id: "rule-stop2-city",
+        label: "Stop 2 -> City",
+        days: [0, 1, 2, 3, 4, 5, 6],
+        startTime: "00:00",
+        endTime: "23:59",
+        location: "home",
+        stopId: "13214",
+        stopName: "Stop 2 North Tce - SE side",
+        routes: [],
+        walkMin: 4,
+        sprintMin: 1,
+        fastPoll: false
+      }
+    ],
+    display: {
+      theme: "dark",
+      hourDotColor: "#FF5500",
+      minuteDotColor: "#00FFFF",
+      departureMode: "both",
+      use24h: true,
+      showDigitalTime: true,
+      showHurry: true
+    },
+    weather: {
+      locationMode: "gps",
+      fixedLat: -34.9285,
+      fixedLon: 138.6007,
+      unit: "C"
+    },
+    polling: {
+      fastMin: 2,
+      normalMin: 5,
+      quietStart: "23:30",
+      quietEnd: "05:30",
+      tapToRefresh: true
+    }
+  };
+
+  // Curated 16 high-contrast Pebble 64-color palette swatches (channels 00,55,AA,FF)
+  var PEBBLE_COLORS = [
+    "#FF0000", "#FF5500", "#FFAA00", "#FFFF00",
+    "#55FF00", "#00FF55", "#00FFAA", "#00FFFF",
+    "#00AAFF", "#0055FF", "#5500FF", "#AA00FF",
+    "#FF00AA", "#FF0055", "#FFFFFF", "#AAAAAA"
+  ];
+
+  var DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  var LOCATION_OPTS = [
+    ["any", "Any Location"],
+    ["home", "At Home"],
+    ["work", "At Work"],
+    ["not_work", "Not At Work"]
+  ];
+
+  function clone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function mergeConfig(base, incoming) {
+    var out = clone(base);
+    if (!incoming || typeof incoming !== "object") return out;
+    if (typeof incoming.serverUrl === "string") out.serverUrl = incoming.serverUrl;
+    if (typeof incoming.apiToken === "string") out.apiToken = incoming.apiToken;
+    if (incoming.geofence) {
+      out.geofence = Object.assign(out.geofence, incoming.geofence);
+      if (incoming.geofence.home) out.geofence.home = Object.assign(base.geofence.home, incoming.geofence.home);
+      if (incoming.geofence.work) out.geofence.work = Object.assign(base.geofence.work, incoming.geofence.work);
+    }
+    if (Array.isArray(incoming.rules) && incoming.rules.length > 0) {
+      out.rules = clone(incoming.rules);
+    }
+    if (incoming.display) out.display = Object.assign(out.display, incoming.display);
+    if (incoming.weather) out.weather = Object.assign(out.weather, incoming.weather);
+    if (incoming.polling) out.polling = Object.assign(out.polling, incoming.polling);
+    return out;
+  }
+
+  function readInitialConfig() {
+    if (window.__INITIAL_CONFIG__) {
+      return mergeConfig(DEFAULT_CONFIG, window.__INITIAL_CONFIG__);
+    }
+    try {
+      if (window.location.hash && window.location.hash.length > 1) {
+        return mergeConfig(DEFAULT_CONFIG, JSON.parse(decodeURIComponent(window.location.hash.slice(1))));
+      }
+    } catch (e) {}
+    return clone(DEFAULT_CONFIG);
+  }
+
+  var state = readInitialConfig();
+  var expandedRuleIdx = 0;
+
+  function $(id) { return document.getElementById(id); }
+
+  function getServerBase() {
+    return String($("serverUrl").value || "").trim().replace(/\/+$/, "");
+  }
+
+  function buildAuthHeaders() {
+    var tok = String($("apiToken").value || "").trim();
+    return tok ? { Authorization: "Bearer " + tok } : {};
+  }
+
+  function showStatus(el, ok, msg) {
+    el.textContent = msg;
+    el.className = "status-msg show " + (ok ? "ok" : "err");
+  }
+
+  function renderSwatches(containerId, activeColor, onPick) {
+    var el = $(containerId);
+    el.innerHTML = "";
+    PEBBLE_COLORS.forEach(function (hex) {
+      var sw = document.createElement("div");
+      sw.className = "swatch" + (hex.toUpperCase() === String(activeColor).toUpperCase() ? " active" : "");
+      sw.style.background = hex;
+      sw.title = hex;
+      sw.onclick = function () {
+        onPick(hex);
+        renderSwatches(containerId, hex, onPick);
+      };
+      el.appendChild(sw);
+    });
+  }
+
+  function bindGlobalFields() {
+    $("serverUrl").value = state.serverUrl || "";
+    $("apiToken").value = state.apiToken || "";
+    $("geoEnabled").checked = Boolean(state.geofence.enabled);
+    $("geoFallback").checked = Boolean(state.geofence.fallbackToTimeWhenNoGps);
+    $("homeLat").value = state.geofence.home.lat;
+    $("homeLon").value = state.geofence.home.lon;
+    $("homeRadius").value = state.geofence.home.radiusM;
+    $("workLat").value = state.geofence.work.lat;
+    $("workLon").value = state.geofence.work.lon;
+    $("workRadius").value = state.geofence.work.radiusM;
+
+    $("theme").value = state.display.theme || "dark";
+    $("departureMode").value = state.display.departureMode || "both";
+    $("use24h").checked = state.display.use24h !== false;
+    $("showDigitalTime").checked = state.display.showDigitalTime !== false;
+    $("showHurry").checked = state.display.showHurry !== false;
+
+    $("weatherLocMode").value = state.weather.locationMode || "gps";
+    $("weatherUnit").value = state.weather.unit || "C";
+    $("fastMin").value = state.polling.fastMin || 2;
+    $("normalMin").value = state.polling.normalMin || 5;
+    $("quietStart").value = state.polling.quietStart || "23:30";
+    $("quietEnd").value = state.polling.quietEnd || "05:30";
+    $("tapToRefresh").checked = state.polling.tapToRefresh !== false;
+
+    renderSwatches("hourSwatches", state.display.hourDotColor, function (c) {
+      state.display.hourDotColor = c;
+    });
+    renderSwatches("minuteSwatches", state.display.minuteDotColor, function (c) {
+      state.display.minuteDotColor = c;
+    });
+  }
+
+  function collectGlobalFields() {
+    state.serverUrl = getServerBase();
+    state.apiToken = String($("apiToken").value || "").trim();
+    state.geofence.enabled = $("geoEnabled").checked;
+    state.geofence.fallbackToTimeWhenNoGps = $("geoFallback").checked;
+    state.geofence.home.lat = parseFloat($("homeLat").value) || -34.9183;
+    state.geofence.home.lon = parseFloat($("homeLon").value) || 138.6176;
+    state.geofence.home.radiusM = parseInt($("homeRadius").value, 10) || 350;
+    state.geofence.work.lat = parseFloat($("workLat").value) || -34.8705;
+    state.geofence.work.lon = parseFloat($("workLon").value) || 138.5293;
+    state.geofence.work.radiusM = parseInt($("workRadius").value, 10) || 500;
+
+    state.display.theme = $("theme").value;
+    state.display.departureMode = $("departureMode").value;
+    state.display.use24h = $("use24h").checked;
+    state.display.showDigitalTime = $("showDigitalTime").checked;
+    state.display.showHurry = $("showHurry").checked;
+
+    state.weather.locationMode = $("weatherLocMode").value;
+    state.weather.unit = $("weatherUnit").value;
+    state.polling.fastMin = Math.max(1, parseInt($("fastMin").value, 10) || 2);
+    state.polling.normalMin = Math.max(1, parseInt($("normalMin").value, 10) || 5);
+    state.polling.quietStart = $("quietStart").value || "23:30";
+    state.polling.quietEnd = $("quietEnd").value || "05:30";
+    state.polling.tapToRefresh = $("tapToRefresh").checked;
+  }
+
+  function formatRuleSummary(r) {
+    var daysStr = (r.days || []).length === 7 ? "Every day" :
+      (r.days || []).map(function (d) { return DAY_NAMES[d]; }).join(",");
+    var rStr = (r.routes && r.routes.length) ? r.routes.join(",") : "All routes";
+    return daysStr + " " + (r.startTime || "00:00") + "-" + (r.endTime || "23:59") +
+      " | Stop " + (r.stopId || "?") + " (" + rStr + ") | Walk " + (r.walkMin || 0) + "m";
+  }
+
+  function renderRules() {
+    var container = $("rulesContainer");
+    container.innerHTML = "";
+    state.rules.forEach(function (rule, idx) {
+      var card = document.createElement("div");
+      card.className = "rule-card" + (idx === expandedRuleIdx ? " expanded" : "");
+
+      var head = document.createElement("div");
+      head.className = "rule-head";
+
+      var titleWrap = document.createElement("div");
+      titleWrap.style.cursor = "pointer";
+      titleWrap.style.flex = "1";
+      titleWrap.onclick = function () {
+        expandedRuleIdx = (expandedRuleIdx === idx) ? -1 : idx;
+        renderRules();
+      };
+      var titleEl = document.createElement("div");
+      titleEl.className = "rule-title";
+      titleEl.textContent = (idx + 1) + ". " + (rule.label || "Untitled Rule");
+      var sumEl = document.createElement("div");
+      sumEl.className = "rule-summary";
+      sumEl.textContent = formatRuleSummary(rule);
+      titleWrap.appendChild(titleEl);
+      titleWrap.appendChild(sumEl);
+
+      var acts = document.createElement("div");
+      acts.className = "rule-actions";
+
+      function mkBtn(txt, cls, cb, disabled) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "btn btn-sm " + cls;
+        b.textContent = txt;
+        b.disabled = Boolean(disabled);
+        b.onclick = function (ev) { ev.stopPropagation(); cb(); };
+        return b;
+      }
+
+      acts.appendChild(mkBtn("\u2191", "", function () {
+        if (idx > 0) {
+          var tmp = state.rules[idx - 1];
+          state.rules[idx - 1] = state.rules[idx];
+          state.rules[idx] = tmp;
+          expandedRuleIdx = idx - 1;
+          renderRules();
+        }
+      }, idx === 0));
+      acts.appendChild(mkBtn("\u2193", "", function () {
+        if (idx < state.rules.length - 1) {
+          var tmp = state.rules[idx + 1];
+          state.rules[idx + 1] = state.rules[idx];
+          state.rules[idx] = tmp;
+          expandedRuleIdx = idx + 1;
+          renderRules();
+        }
+      }, idx === state.rules.length - 1));
+      acts.appendChild(mkBtn("Del", "btn-danger", function () {
+        if (state.rules.length <= 1) return;
+        state.rules.splice(idx, 1);
+        expandedRuleIdx = Math.min(expandedRuleIdx, state.rules.length - 1);
+        renderRules();
+      }, state.rules.length <= 1));
+
+      head.appendChild(titleWrap);
+      head.appendChild(acts);
+      card.appendChild(head);
+
+      var body = document.createElement("div");
+      body.className = "rule-body";
+
+      // Label
+      var lblL = document.createElement("label");
+      lblL.textContent = "Watchface Rule Label";
+      var lblIn = document.createElement("input");
+      lblIn.type = "text";
+      lblIn.maxLength = 20;
+      lblIn.value = rule.label || "";
+      lblIn.oninput = function () {
+        rule.label = lblIn.value;
+        titleEl.textContent = (idx + 1) + ". " + (rule.label || "Untitled Rule");
+      };
+      body.appendChild(lblL);
+      body.appendChild(lblIn);
+
+      // Stop Search + Stop ID
+      var searchL = document.createElement("label");
+      searchL.textContent = "Search Stop by Name / Code (requires Server URL)";
+      var searchRow = document.createElement("div");
+      searchRow.className = "row";
+      var searchIn = document.createElement("input");
+      searchIn.type = "text";
+      searchIn.placeholder = "e.g. St Clair or Stop 2 North Tce";
+      var searchBtn = document.createElement("button");
+      searchBtn.type = "button";
+      searchBtn.className = "btn btn-secondary btn-sm";
+      searchBtn.style.flex = "0 0 80px";
+      searchBtn.textContent = "Find";
+      searchRow.appendChild(searchIn);
+      searchRow.appendChild(searchBtn);
+      var resultsBox = document.createElement("div");
+      resultsBox.className = "search-results";
+
+      var stopRow = document.createElement("div");
+      stopRow.className = "row";
+      var stopIdWrap = document.createElement("div");
+      var stopIdL = document.createElement("label");
+      stopIdL.textContent = "Stop Code / ID";
+      var stopIdIn = document.createElement("input");
+      stopIdIn.type = "text";
+      stopIdIn.value = rule.stopId || "";
+      stopIdIn.oninput = function () {
+        rule.stopId = stopIdIn.value.trim();
+        sumEl.textContent = formatRuleSummary(rule);
+      };
+      stopIdWrap.appendChild(stopIdL);
+      stopIdWrap.appendChild(stopIdIn);
+
+      var locWrap = document.createElement("div");
+      var locL = document.createElement("label");
+      locL.textContent = "Location Condition";
+      var locSel = document.createElement("select");
+      LOCATION_OPTS.forEach(function (opt) {
+        var o = document.createElement("option");
+        o.value = opt[0];
+        o.textContent = opt[1];
+        if ((rule.location || "any") === opt[0]) o.selected = true;
+        locSel.appendChild(o);
+      });
+      locSel.onchange = function () { rule.location = locSel.value; };
+      locWrap.appendChild(locL);
+      locWrap.appendChild(locSel);
+      stopRow.appendChild(stopIdWrap);
+      stopRow.appendChild(locWrap);
+
+      body.appendChild(searchL);
+      body.appendChild(searchRow);
+      body.appendChild(resultsBox);
+      body.appendChild(stopRow);
+
+      // Routes
+      var routesL = document.createElement("label");
+      routesL.textContent = "Routes (comma-separated, blank = all routes at stop)";
+      var routesIn = document.createElement("input");
+      routesIn.type = "text";
+      routesIn.placeholder = "e.g. OUTHA,PTDOCK,GRNG,OSBORN";
+      routesIn.value = (rule.routes || []).join(",");
+      var chipsBox = document.createElement("div");
+      chipsBox.className = "chips-wrap";
+
+      function syncRouteChips(availRoutes) {
+        chipsBox.innerHTML = "";
+        (availRoutes || []).forEach(function (rName) {
+          var c = document.createElement("span");
+          var active = (rule.routes || []).indexOf(rName) !== -1;
+          c.className = "chip" + (active ? " active" : "");
+          c.textContent = rName;
+          c.onclick = function () {
+            var cur = (rule.routes || []).slice();
+            var i = cur.indexOf(rName);
+            if (i === -1) cur.push(rName); else cur.splice(i, 1);
+            rule.routes = cur;
+            routesIn.value = cur.join(",");
+            sumEl.textContent = formatRuleSummary(rule);
+            syncRouteChips(availRoutes);
+          };
+          chipsBox.appendChild(c);
+        });
+      }
+
+      routesIn.oninput = function () {
+        rule.routes = routesIn.value.split(",").map(function (s) { return s.trim().toUpperCase(); }).filter(Boolean);
+        sumEl.textContent = formatRuleSummary(rule);
+      };
+
+      function loadStopRoutes(stopCode) {
+        var base = getServerBase();
+        if (!base || !stopCode) return;
+        fetch(base + "/api/stops/" + encodeURIComponent(stopCode) + "/routes", { headers: buildAuthHeaders() })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            if (data && Array.isArray(data.routes)) {
+              var names = [];
+              data.routes.forEach(function (rt) {
+                if (names.indexOf(rt.shortName) === -1) names.push(rt.shortName);
+              });
+              syncRouteChips(names);
+            }
+          })
+          .catch(function () {});
+      }
+
+      function runStopSearch() {
+        var base = getServerBase();
+        var q = searchIn.value.trim();
+        if (!base) {
+          resultsBox.innerHTML = '<div class="search-item"><small>Enter Proxy Server URL above first.</small></div>';
+          resultsBox.classList.add("show");
+          return;
+        }
+        resultsBox.innerHTML = '<div class="search-item"><small>Searching...</small></div>';
+        resultsBox.classList.add("show");
+        fetch(base + "/api/stops?q=" + encodeURIComponent(q) + "&limit=15", { headers: buildAuthHeaders() })
+          .then(function (r) { return r.json(); })
+          .then(function (data) {
+            resultsBox.innerHTML = "";
+            var list = (data && data.stops) || [];
+            if (!list.length) {
+              resultsBox.innerHTML = '<div class="search-item"><small>No stops found.</small></div>';
+              return;
+            }
+            list.forEach(function (st) {
+              var item = document.createElement("div");
+              item.className = "search-item";
+              var stTitle = document.createElement("strong");
+              stTitle.textContent = st.stopCode + " \u2014 " + st.name;
+              var stSub = document.createElement("small");
+              stSub.textContent = (st.desc ? st.desc + " \u2022 " : "") + (st.routes || []).join(", ");
+              item.appendChild(stTitle);
+              item.appendChild(stSub);
+              item.onclick = function () {
+                rule.stopId = st.stopCode;
+                rule.stopName = st.name;
+                stopIdIn.value = st.stopCode;
+                resultsBox.classList.remove("show");
+                sumEl.textContent = formatRuleSummary(rule);
+                loadStopRoutes(st.stopCode);
+              };
+              resultsBox.appendChild(item);
+            });
+          })
+          .catch(function (err) {
+            resultsBox.innerHTML = '<div class="search-item"><small>Search error: ' + err.message + '</small></div>';
+          });
+      }
+
+      searchBtn.onclick = runStopSearch;
+      var debounceTimer = null;
+      searchIn.oninput = function () {
+        clearTimeout(debounceTimer);
+        if (searchIn.value.trim().length >= 2) {
+          debounceTimer = setTimeout(runStopSearch, 350);
+        }
+      };
+
+      body.appendChild(routesL);
+      body.appendChild(routesIn);
+      body.appendChild(chipsBox);
+
+      // Days of week
+      var daysL = document.createElement("label");
+      daysL.textContent = "Active Days";
+      var daysWrap = document.createElement("div");
+      daysWrap.className = "days-wrap";
+      DAY_NAMES.forEach(function (dName, dIdx) {
+        var pill = document.createElement("span");
+        var isOn = (rule.days || []).indexOf(dIdx) !== -1;
+        pill.className = "pill" + (isOn ? " active" : "");
+        pill.textContent = dName;
+        pill.onclick = function () {
+          var arr = (rule.days || []).slice();
+          var pos = arr.indexOf(dIdx);
+          if (pos === -1) arr.push(dIdx); else arr.splice(pos, 1);
+          arr.sort();
+          rule.days = arr;
+          sumEl.textContent = formatRuleSummary(rule);
+          renderRules();
+        };
+        daysWrap.appendChild(pill);
+      });
+      body.appendChild(daysL);
+      body.appendChild(daysWrap);
+
+      // Time window
+      var timeRow = document.createElement("div");
+      timeRow.className = "row";
+      var stWrap = document.createElement("div");
+      var stL = document.createElement("label");
+      stL.textContent = "Start Time";
+      var stIn = document.createElement("input");
+      stIn.type = "time";
+      stIn.value = rule.startTime || "00:00";
+      stIn.onchange = function () { rule.startTime = stIn.value; sumEl.textContent = formatRuleSummary(rule); };
+      stWrap.appendChild(stL);
+      stWrap.appendChild(stIn);
+
+      var enWrap = document.createElement("div");
+      var enL = document.createElement("label");
+      enL.textContent = "End Time";
+      var enIn = document.createElement("input");
+      enIn.type = "time";
+      enIn.value = rule.endTime || "23:59";
+      enIn.onchange = function () { rule.endTime = enIn.value; sumEl.textContent = formatRuleSummary(rule); };
+      enWrap.appendChild(enL);
+      enWrap.appendChild(enIn);
+      timeRow.appendChild(stWrap);
+      timeRow.appendChild(enWrap);
+      body.appendChild(timeRow);
+
+      // Walk & Sprint & Poll tier
+      var walkRow = document.createElement("div");
+      walkRow.className = "row";
+      var wWrap = document.createElement("div");
+      var wL = document.createElement("label");
+      wL.textContent = "Walk Time (min)";
+      var wIn = document.createElement("input");
+      wIn.type = "number"; wIn.min = "0"; wIn.max = "60";
+      wIn.value = rule.walkMin ?? 5;
+      wIn.oninput = function () { rule.walkMin = parseInt(wIn.value, 10) || 0; sumEl.textContent = formatRuleSummary(rule); };
+      wWrap.appendChild(wL);
+      wWrap.appendChild(wIn);
+
+      var sWrap = document.createElement("div");
+      var sL = document.createElement("label");
+      sL.textContent = "Sprint Margin (min)";
+      var sIn = document.createElement("input");
+      sIn.type = "number"; sIn.min = "0"; sIn.max = "15";
+      sIn.value = rule.sprintMin ?? 1;
+      sIn.oninput = function () { rule.sprintMin = parseInt(sIn.value, 10) || 0; };
+      sWrap.appendChild(sL);
+      sWrap.appendChild(sIn);
+
+      var pWrap = document.createElement("div");
+      var pL = document.createElement("label");
+      pL.textContent = "Poll Cadence";
+      var pSel = document.createElement("select");
+      [["true", "Fast (Commute)"], ["false", "Normal (Home)"]].forEach(function (o) {
+        var opt = document.createElement("option");
+        opt.value = o[0];
+        opt.textContent = o[1];
+        if (String(Boolean(rule.fastPoll)) === o[0]) opt.selected = true;
+        pSel.appendChild(opt);
+      });
+      pSel.onchange = function () { rule.fastPoll = (pSel.value === "true"); };
+      pWrap.appendChild(pL);
+      pWrap.appendChild(pSel);
+
+      walkRow.appendChild(wWrap);
+      walkRow.appendChild(sWrap);
+      walkRow.appendChild(pWrap);
+      body.appendChild(walkRow);
+
+      card.appendChild(body);
+      container.appendChild(card);
+
+      if (idx === expandedRuleIdx && rule.stopId && getServerBase()) {
+        loadStopRoutes(rule.stopId);
+      }
+    });
+  }
+
+  $("testConnBtn").onclick = function () {
+    var base = getServerBase();
+    var statusEl = $("connStatus");
+    if (!base) {
+      showStatus(statusEl, false, "Please enter your proxy server URL first.");
+      return;
+    }
+    showStatus(statusEl, true, "Testing " + base + "/api/health ...");
+    fetch(base + "/api/health", { headers: buildAuthHeaders() })
+      .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+      .then(function (res) {
+        if (res.ok && res.d.ok) {
+          showStatus(
+            statusEl,
+            true,
+            "Connected! GTFS v" + res.d.gtfsVersion + " | RT trips: " + res.d.rtTripsCount + " | Alerts: " + res.d.alertsCount
+          );
+        } else {
+          showStatus(statusEl, false, "Server responded but not ready: " + JSON.stringify(res.d));
+        }
+      })
+      .catch(function (err) {
+        showStatus(statusEl, false, "Failed to reach server: " + err.message);
+      });
+  };
+
+  function captureZoneGps(targetKey) {
+    var statusEl = $("gpsStatus");
+    if (!navigator.geolocation) {
+      showStatus(statusEl, false, "Geolocation unavailable in this WebView; enter coordinates manually.");
+      return;
+    }
+    showStatus(statusEl, true, "Reading current phone GPS...");
+    navigator.geolocation.getCurrentPosition(
+      function (pos) {
+        var lat = Number(pos.coords.latitude.toFixed(5));
+        var lon = Number(pos.coords.longitude.toFixed(5));
+        if (targetKey === "home") {
+          $("homeLat").value = lat;
+          $("homeLon").value = lon;
+        } else {
+          $("workLat").value = lat;
+          $("workLon").value = lon;
+        }
+        showStatus(statusEl, true, "Set " + targetKey + " to " + lat + ", " + lon + " (\u00b1" + Math.round(pos.coords.accuracy) + "m)");
+      },
+      function (err) {
+        showStatus(statusEl, false, "GPS error: " + err.message);
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
+  $("setHomeGpsBtn").onclick = function () { captureZoneGps("home"); };
+  $("setWorkGpsBtn").onclick = function () { captureZoneGps("work"); };
+
+  $("addRuleBtn").onclick = function () {
+    state.rules.push({
+      id: "rule-" + Date.now(),
+      label: "New Rule",
+      days: [1, 2, 3, 4, 5],
+      startTime: "08:00",
+      endTime: "18:00",
+      location: "any",
+      stopId: "13214",
+      stopName: "",
+      routes: [],
+      walkMin: 5,
+      sprintMin: 1,
+      fastPoll: false
+    });
+    expandedRuleIdx = state.rules.length - 1;
+    renderRules();
+  };
+
+  $("resetBtn").onclick = function () {
+    var keepUrl = getServerBase();
+    var keepTok = String($("apiToken").value || "").trim();
+    state = clone(DEFAULT_CONFIG);
+    state.serverUrl = keepUrl;
+    state.apiToken = keepTok;
+    expandedRuleIdx = 0;
+    bindGlobalFields();
+    renderRules();
+  };
+
+  $("saveBtn").onclick = function () {
+    collectGlobalFields();
+    var params = new URLSearchParams(window.location.search);
+    var returnTo = params.get("return_to") || "pebblejs://close#";
+    window.location.href = returnTo + encodeURIComponent(JSON.stringify(state));
+  };
+
+  bindGlobalFields();
+  renderRules();
+})();
+</script>
+</body>
+</html>
